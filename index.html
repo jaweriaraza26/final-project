@@ -1,1 +1,319 @@
-# final-project
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Feed</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1c1e21;
+        }
+
+        .header {
+            background: #fff;
+            padding: 12px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            color: #1877f2;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 20px auto;
+            padding: 0 16px;
+        }
+
+        .create-post {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 12px;
+        }
+
+        .username {
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 15px;
+            font-family: inherit;
+            padding: 12px;
+            background: #f0f2f5;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            min-height: 80px;
+        }
+
+        textarea::placeholder {
+            color: #65676b;
+        }
+
+        .post-btn {
+            width: 100%;
+            background: #1877f2;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .post-btn:hover {
+            background: #166fe5;
+        }
+
+        .post-btn:disabled {
+            background: #e4e6eb;
+            color: #bcc0c4;
+            cursor: not-allowed;
+        }
+
+        .posts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .post {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .post-user {
+            display: flex;
+            align-items: center;
+        }
+
+        .post-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .post-time {
+            color: #65676b;
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #65676b;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #f0f2f5;
+        }
+
+        .post-content {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #050505;
+            word-wrap: break-word;
+        }
+
+        .no-posts {
+            text-align: center;
+            color: #65676b;
+            padding: 40px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .no-posts-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>SHARE YOUR THOUGHTS</h1>
+    </div>
+
+    <div class="container">
+        <div class="create-post">
+            <div class="user-info">
+                <div class="avatar">U</div>
+                <div class="username">User</div>
+            </div>
+            <textarea id="postInput" placeholder="What's on your mind?"></textarea>
+            <button class="post-btn" id="postBtn" disabled>Post</button>
+        </div>
+
+        <div class="posts-container" id="postsContainer">
+            <div class="no-posts">
+                <div class="no-posts-icon">📝</div>
+                <p>No posts yet. Share your first thought!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const postInput = document.getElementById('postInput');
+        const postBtn = document.getElementById('postBtn');
+        const postsContainer = document.getElementById('postsContainer');
+        
+        let posts = [];
+
+        // Enable/disable post button based on input
+        postInput.addEventListener('input', () => {
+            postBtn.disabled = postInput.value.trim() === '';
+        });
+
+        // Handle Enter key (Shift+Enter for new line)
+        postInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (postInput.value.trim() !== '') {
+                    createPost();
+                }
+            }
+        });
+
+        // Create post
+        postBtn.addEventListener('click', createPost);
+
+        function createPost() {
+            const content = postInput.value.trim();
+            if (content === '') return;
+
+            const post = {
+                id: Date.now(),
+                content: content,
+                timestamp: new Date()
+            };
+
+            posts.unshift(post);
+            postInput.value = '';
+            postBtn.disabled = true;
+            renderPosts();
+        }
+
+        function deletePost(id) {
+            posts = posts.filter(post => post.id !== id);
+            renderPosts();
+        }
+
+        function formatTime(date) {
+            const now = new Date();
+            const diff = Math.floor((now - date) / 1000); // seconds
+
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+            if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+            if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
+            
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function renderPosts() {
+            if (posts.length === 0) {
+                postsContainer.innerHTML = `
+                    <div class="no-posts">
+                        <div class="no-posts-icon">📝</div>
+                        <p>No posts yet. Share your first thought!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            postsContainer.innerHTML = posts.map(post => `
+                <div class="post">
+                    <div class="post-header">
+                        <div class="post-user">
+                            <div class="avatar">U</div>
+                            <div class="post-info">
+                                <div class="username">User</div>
+                                <div class="post-time">${formatTime(post.timestamp)}</div>
+                            </div>
+                        </div>
+                        <button class="delete-btn" onclick="deletePost(${post.id})" title="Delete post">×</button>
+                    </div>
+                    <div class="post-content">${escapeHtml(post.content)}</div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/\n/g, '<br>');
+        }
+
+        // Initial render
+        renderPosts();
+    </script>
+</body>
+</html>
